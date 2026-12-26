@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Evimizin Kütüphanesi</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --duvar:#f3ede1; --kagit:#fffdf8; --murekkep:#2a2118; --soluk:#75685a; --cizgi:#e2d8c6;
+  --sise:#1f4a3d; --sise-koyu:#15342b; --ceviz:#5a3a24; --ceviz-koyu:#3d2717; --pirinc:#c49a46; --kiremit:#9c3f2b;
+  --serif:'Fraunces',Georgia,serif; --sans:'Source Sans 3','Segoe UI',sans-serif;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--duvar);color:var(--murekkep);font:16px/1.5 var(--sans)}
+h1,h2,h3{font-family:var(--serif);line-height:1.2;margin:0}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:1px solid transparent;border-radius:6px;padding:10px 18px;font-weight:700;background:var(--sise);color:#fff}
+button:hover{background:var(--sise-koyu)}
+button:disabled{opacity:.55;cursor:wait}
+button.ikincil{background:transparent;border-color:var(--cizgi);color:var(--murekkep)}
+button.ikincil:hover{background:var(--cizgi)}
+:focus-visible{outline:3px solid var(--pirinc);outline-offset:2px}
+input{width:100%;padding:11px 13px;border:1px solid var(--cizgi);border-radius:6px;background:var(--kagit)}
+label{display:block;font-size:13px;font-weight:700;color:var(--soluk);margin-bottom:4px}
+.wrap{max-width:1080px;margin:auto;padding:0 18px}
+
+/* Giriş */
+#giris{min-height:100vh;display:grid;place-items:center;padding:20px;background:linear-gradient(160deg,var(--sise),var(--sise-koyu))}
+#giris form{background:var(--kagit);padding:34px 30px;border-radius:4px 14px 14px 4px;width:100%;max-width:370px;border-left:14px solid var(--ceviz);box-shadow:0 20px 50px #0006}
+#giris h1{font-size:28px;margin-bottom:4px}
+#giris p{margin:0 0 20px;color:var(--soluk)}
+#giris label{margin-top:12px}
+#giris button{width:100%;margin-top:20px}
+.hata{color:var(--kiremit);font-weight:600;min-height:1.5em;margin-top:10px}
+
+/* Üst */
+header{background:var(--sise);color:#f6efdd;border-bottom:6px solid var(--pirinc)}
+header .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:8px 24px;padding-top:16px}
+header h1{font-size:24px;flex:1}
+header .cikis{background:transparent;border-color:#ffffff44;padding:6px 14px}
+nav{display:flex;gap:4px;width:100%;overflow-x:auto}
+nav button{background:transparent;border-radius:8px 8px 0 0;color:#d9e4dc;white-space:nowrap}
+nav button[aria-current=page]{background:var(--duvar);color:var(--murekkep)}
+main.wrap{padding-top:24px;padding-bottom:60px}
+
+/* Arama */
+#arama{font-size:19px;padding:15px 18px;border:2px solid var(--ceviz)}
+.cipler{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.cipler button{background:var(--kagit);border-color:var(--cizgi);color:var(--soluk);padding:5px 14px;border-radius:30px;font-size:14px}
+.cipler button[aria-pressed=true]{background:var(--ceviz);border-color:var(--ceviz);color:#fff}
+#durum{color:var(--soluk);font-size:14px;margin:0 0 12px}
+.kartlar{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+.kitap{background:var(--kagit);border:1px solid var(--cizgi);border-left:7px solid var(--renk,var(--ceviz));border-radius:3px 9px 9px 3px;padding:14px 16px;display:flex;flex-direction:column;gap:2px;overflow-wrap:anywhere}
+.kitap h3{font-size:18px}
+.kitap .yazar{font-weight:600}
+.kitap small{color:var(--soluk)}
+.kitap .alt{display:flex;justify-content:space-between;align-items:end;gap:8px;margin-top:auto;padding-top:8px}
+.okuyan{display:inline-block;background:#efe4cd;border-radius:20px;padding:1px 10px;font-size:13px;margin:3px 3px 0 0}
+.kitap button{padding:3px 12px;font-size:13px}
+
+/* Raf: imza öğesi */
+.raf-baslik{margin:28px 0 8px;font-size:21px}
+.raf{display:flex;align-items:flex-end;gap:5px;overflow-x:auto;padding:12px 14px 0;background:var(--ceviz-koyu);border-bottom:14px solid var(--ceviz);border-radius:8px 8px 3px 3px;min-height:236px}
+.sirt{flex:0 0 46px;background:var(--renk);color:#fbf3e0;border:0;border-radius:4px 4px 0 0;padding:10px 0;display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:8px;box-shadow:inset 3px 0 #ffffff1f,inset -4px 0 #00000033;transition:transform .15s}
+.sirt:hover{background:var(--renk);transform:translateY(-7px)}
+.sirt span{writing-mode:vertical-rl;transform:rotate(180deg);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-height:calc(100% - 26px);font:500 14px var(--serif)}
+.sirt b{font-size:13px;border-top:2px solid var(--pirinc);padding-top:3px;width:70%}
+@media (prefers-reduced-motion:reduce){.sirt{transition:none}}
+
+/* Panel */
+.panel{background:var(--kagit);border:1px solid var(--cizgi);border-radius:10px;padding:20px;margin-bottom:18px}
+.panel h2{font-size:21px;margin-bottom:12px}
+.sayilar{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:8px}
+.sayilar div{background:var(--kagit);border:1px solid var(--cizgi);border-top:4px solid var(--pirinc);border-radius:8px;padding:12px;text-align:center;color:var(--soluk)}
+.sayilar b{display:block;font:700 30px var(--serif);color:var(--murekkep)}
+.iki{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:18px;margin-top:22px}
+.satir{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--cizgi)}
+.satir .ad{flex:1;text-align:left;background:none;border:0;padding:0;color:var(--sise);overflow-wrap:anywhere}
+.satir .ad:hover{background:none;text-decoration:underline}
+.satir small{color:var(--soluk)}
+.satir .adet{font:700 18px var(--serif)}
+.kaydir{max-height:460px;overflow-y:auto;padding-right:8px}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin-bottom:14px}
+
+dialog{border:0;border-radius:12px;padding:22px;width:min(480px,94vw);background:var(--kagit);color:var(--murekkep)}
+dialog::backdrop{background:#1a120bb3}
+dialog .form{grid-template-columns:1fr}
+.dugmeler{display:flex;justify-content:flex-end;flex-wrap:wrap;gap:8px}
+#bildirim{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--murekkep);color:#fff;padding:11px 20px;border-radius:8px;width:max-content;max-width:92vw;z-index:9}
+</style>
+</head>
+<body>
+
+<section id="giris" hidden>
+  <form id="girisForm">
+    <h1>Evimizin Kütüphanesi</h1>
+    <p>Raflara bakmak için giriş yapın.</p>
+    <label for="email">E-posta</label><input id="email" type="email" autocomplete="username" required>
+    <label for="sifre">Şifre</label><input id="sifre" type="password" autocomplete="current-password" required>
+    <button>Giriş yap</button>
+    <div class="hata" id="girisHata" role="alert"></div>
+  </form>
+</section>
+
+<div id="uygulama" hidden>
+  <header>
+    <div class="wrap">
+      <h1>Evimizin Kütüphanesi</h1>
+      <button class="cikis" id="cikis">Çıkış yap</button>
+      <nav>
+        <button data-git="raflar">Raflar</button>
+        <button data-git="istatistik">İstatistikler</button>
+        <button data-git="ekle" class="yonetici">Kitap ekle</button>
+        <button data-git="veri">Yedek ve indirme</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section id="v-raflar">
+      <input id="arama" type="search" placeholder="Kitap, yazar, yayınevi, ISBN veya okuyan ara…" aria-label="Kütüphanede ara">
+      <div class="cipler" id="cipler">
+        <button data-alan="" aria-pressed="true">Tümünde</button>
+        <button data-alan="title" aria-pressed="false">Kitap adı</button>
+        <button data-alan="author" aria-pressed="false">Yazar</button>
+        <button data-alan="publisher" aria-pressed="false">Yayınevi</button>
+        <button data-alan="reader" aria-pressed="false">Okuyan</button>
+      </div>
+      <p id="durum" aria-live="polite">Raflar yükleniyor…</p>
+      <div class="kartlar" id="sonuclar"></div>
+      <p><button class="ikincil" id="dahaFazla" hidden>Daha fazla göster</button></p>
+      <div id="vitrin"></div>
+    </section>
+
+    <section id="v-istatistik" hidden>
+      <div class="sayilar" id="sayilar"></div>
+      <h2 class="raf-baslik">En çok kitabı olan yazarlar</h2><div class="raf" id="yazarRafi"></div>
+      <h2 class="raf-baslik">En çok kitabı olan yayınevleri</h2><div class="raf" id="yayinRafi"></div>
+      <div class="panel" style="margin-top:22px"><h2>Okuyucular (kayıtlı + emanet)</h2><div id="okuyucular"></div></div>
+      <div class="iki">
+        <div class="panel"><h2>İlk 50 yazar</h2><div class="kaydir" id="yazarListe"></div></div>
+        <div class="panel"><h2>İlk 50 yayınevi</h2><div class="kaydir" id="yayinListe"></div></div>
+      </div>
+    </section>
+
+    <section id="v-ekle" hidden>
+      <form class="panel" id="ekleForm">
+        <h2>Yeni kitap</h2>
+        <div class="form">
+          <div><label for="m_isbn">ISBN</label><input id="m_isbn" inputmode="numeric" autocomplete="off"></div>
+          <div><label for="m_title">Kitap adı</label><input id="m_title" required></div>
+          <div><label for="m_author">Yazar</label><input id="m_author" list="yazarlar"></div>
+          <div><label for="m_publisher">Yayınevi</label><input id="m_publisher" list="yayinevleri"></div>
+          <div><label for="m_reader">Okuyan kişi (birden fazlaysa / ile ayırın)</label><input id="m_reader"></div>
+        </div>
+        <button>Kitabı kaydet</button>
+      </form>
+      <div class="panel">
+        <h2>Toplu ekleme (CSV)</h2>
+        <p>Sütun başlıkları: <b>ISBN; Kitap Adi; Yazar; Yayinevi; Okuyan Kisi</b>. İndirdiğiniz kitap listesiyle aynı düzendir. Kayıtlı ISBN'ler atlanır; onaylamadan hiçbir şey eklenmez.</p>
+        <p><button type="button" class="ikincil" id="sablon">Boş şablonu indir</button></p>
+        <label for="dosya">CSV dosyası seçin</label><input type="file" id="dosya" accept=".csv,.txt">
+        <div id="onizleme"></div>
+      </div>
+      <datalist id="yazarlar"></datalist><datalist id="yayinevleri"></datalist>
+    </section>
+
+    <section id="v-veri" hidden>
+      <div class="panel">
+        <h2>Verileri indir</h2>
+        <p>Excel'de açılabilen CSV dosyaları. Arada bir indirip saklamanız iyi bir yedek olur.</p>
+        <div class="dugmeler" style="justify-content:flex-start">
+          <button id="indirKitap">Kitap listesini indir</button>
+          <button id="indirEmanet" class="ikincil">Emanet sayılarını indir</button>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<dialog id="duzenle">
+  <form id="duzenleForm">
+    <h2>Kitabı düzenle</h2>
+    <div class="form" style="margin-top:14px">
+      <div><label for="e_isbn">ISBN</label><input id="e_isbn"></div>
+      <div><label for="e_title">Kitap adı</label><input id="e_title" required></div>
+      <div><label for="e_author">Yazar</label><input id="e_author" list="yazarlar"></div>
+      <div><label for="e_publisher">Yayınevi</label><input id="e_publisher" list="yayinevleri"></div>
+      <div><label for="e_reader">Okuyan kişi</label><input id="e_reader"></div>
+    </div>
+    <div class="dugmeler"><button type="button" class="ikincil" id="vazgec">Vazgeç</button><button>Değişiklikleri kaydet</button></div>
+  </form>
+</dialog>
+<div id="bildirim" role="status" hidden></div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/9.22.0/firebase-app.js";
+import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/9.22.0/firebase-auth.js";
+import { getFirestore, collection, addDoc, getDocs, query, where, doc, updateDoc, writeBatch } from "https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore.js";
+
+const app = initializeApp({
+  apiKey: "AIzaSyCbza5NtXIeBv2oPtcAveVPJoNm6xSU25s",
+  authDomain: "onlinekutuphanem.firebaseapp.com",
+  projectId: "onlinekutuphanem",
+  storageBucket: "onlinekutuphanem.firebasestorage.app",
+  messagingSenderId: "772703511419",
+  appId: "1:772703511419:web:322073bf09ef86a32193de"
+});
+const auth = getAuth(app), db = getFirestore(app);
+const ADMIN = "admin@unallar.com.tr";
+
+let kitaplar = [], emanetler = [], yonetici = false, alan = "", limit = 50, sayac, duzenlenen = null, oturum = 0;
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const kucuk = s => String(s ?? "").toLocaleLowerCase("tr-TR");
+const isbnSade = s => String(s ?? "").replace(/[\s-]/g, "").toUpperCase();
+const okuyanlar = s => String(s ?? "").split("/").map(x => x.trim()).filter(Boolean);
+const RENKLER = ["#7a2e2a","#1f4a3d","#2c3e63","#8a5a1f","#5b3154","#3f5b2a","#6b4a36","#23585f"];
+const renk = s => RENKLER[[...String(s)].reduce((a, c) => a + c.charCodeAt(0), 0) % RENKLER.length];
+
+let bildirimSayaci;
+function bildir(m){ $("bildirim").textContent = m; $("bildirim").hidden = false; clearTimeout(bildirimSayaci); bildirimSayaci = setTimeout(() => $("bildirim").hidden = true, 5000); }
+
+/* ---------- Oturum ---------- */
+$("girisForm").onsubmit = async e => {
+  e.preventDefault(); $("girisHata").textContent = "";
+  try { await signInWithEmailAndPassword(auth, $("email").value.trim(), $("sifre").value); }
+  catch { $("girisHata").textContent = "Giriş yapılamadı. E-posta ve şifreyi, internet bağlantınızı kontrol edin."; }
+};
+$("cikis").onclick = () => signOut(auth);
+
+onAuthStateChanged(auth, async user => {
+  const benim = ++oturum;
+  $("giris").hidden = !!user; $("uygulama").hidden = !user;
+  yonetici = user?.email === ADMIN;
+  document.querySelectorAll(".yonetici").forEach(el => el.hidden = !yonetici);
+  kitaplar = []; emanetler = []; $("sifre").value = ""; $("sonuclar").innerHTML = ""; $("vitrin").innerHTML = "";
+  if (!user) return;
+  $("durum").textContent = "Raflar yükleniyor…";
+  try {
+    const [k, o] = await Promise.all([getDocs(collection(db, "books")), getDocs(collection(db, "odun"))]);
+    if (benim !== oturum) return;
+    kitaplar = k.docs.map(d => ({ id: d.id, ...d.data() }));
+    emanetler = o.docs.map(d => ({ id: d.id, ...d.data() }));
+    const ara = new URLSearchParams(location.search).get("search");
+    if (ara) $("arama").value = ara;
+    yenile(); git();
+  } catch (err) { console.error(err); $("durum").textContent = "Kitaplar yüklenemedi. Bağlantınızı kontrol edip sayfayı yenileyin."; }
+});
+
+/* ---------- Sayfalar ---------- */
+const SAYFALAR = ["raflar","istatistik","ekle","veri"];
+function git(){
+  let s = location.hash.slice(1);
+  if (!SAYFALAR.includes(s) || (s === "ekle" && !yonetici)) s = "raflar";
+  SAYFALAR.forEach(x => $("v-" + x).hidden = x !== s);
+  document.querySelectorAll("nav button").forEach(b => b.dataset.git === s ? b.setAttribute("aria-current","page") : b.removeAttribute("aria-current"));
+}
+addEventListener("hashchange", git);
+document.querySelector("nav").onclick = e => { const s = e.target.dataset.git; if (s) location.hash = s; };
+
+/* Bir isme tıklayınca arama sayfasına git */
+document.addEventListener("click", e => {
+  const a = e.target.closest("[data-ara]");
+  if (a){ $("arama").value = a.dataset.ara; secAlan(a.dataset.alan || ""); location.hash = "raflar"; scrollTo(0,0); }
+});
+
+/* ---------- Arama ---------- */
+function secAlan(a){
+  alan = a; limit = 50;
+  $("cipler").querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", b.dataset.alan === a));
+  listele();
+}
+$("cipler").onclick = e => { if (e.target.dataset.alan !== undefined) secAlan(e.target.dataset.alan); };
+$("arama").oninput = () => { clearTimeout(sayac); sayac = setTimeout(() => { limit = 50; listele(); }, 250); };
+$("dahaFazla").onclick = () => { limit += 50; listele(); };
+
+function kart(b){
+  return `<article class="kitap" style="--renk:${renk(b.author || b.title)}">
+    <h3>${esc(b.title)}</h3>
+    <div class="yazar">${esc(b.author)}</div>
+    <small>${esc(b.publisher)}</small>
+    <small>${b.isbn ? "ISBN " + esc(b.isbn) : ""}</small>
+    <div class="alt"><div>${okuyanlar(b.reader).map(r => `<span class="okuyan">${esc(r)}</span>`).join("")}</div>
+    ${yonetici ? `<button class="ikincil" data-duzenle="${esc(b.id)}">Düzenle</button>` : ""}</div>
+  </article>`;
+}
+
+function listele(){
+  const t = kucuk($("arama").value).trim();
+  $("vitrin").hidden = t.length >= 2;
+  if (t.length < 2){
+    $("sonuclar").innerHTML = ""; $("dahaFazla").hidden = true;
+    $("durum").textContent = `${kitaplar.length.toLocaleString("tr-TR")} kitap rafta. Aramak için en az 2 harf yazın.`;
+    return;
+  }
+  const alanlar = alan ? [alan] : ["title","isbn","author","publisher","reader"];
+  const bulunan = kitaplar.filter(b => alanlar.some(a => kucuk(b[a]).includes(t)));
+  $("sonuclar").innerHTML = bulunan.slice(0, limit).map(kart).join("");
+  $("dahaFazla").hidden = bulunan.length <= limit;
+  $("durum").textContent = bulunan.length ? `${bulunan.length.toLocaleString("tr-TR")} kitap bulundu.` : "Bu aramaya uyan kitap yok. Daha kısa bir kelime deneyin.";
+}
+
+function vitrin(){
+  const secilen = [...kitaplar].sort(() => Math.random() - .5).slice(0, 18);
+  $("vitrin").innerHTML = secilen.length ? `<h2 class="raf-baslik">Raftan rastgele</h2><div class="raf">${secilen.map((b,i) =>
+    `<button class="sirt" style="--renk:${renk(b.title)};height:${170 + (i * 37) % 50}px" data-ara="${esc(b.title)}" data-alan="title" title="${esc(b.title)} · ${esc(b.author)}"><span>${esc(b.title)}</span></button>`).join("")}</div>` : "";
+}
+
+/* ---------- İstatistik ---------- */
+const say = liste => liste.reduce((m, x) => x ? m.set(x, (m.get(x) || 0) + 1) : m, new Map());
+const sirala = m => [...m].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], "tr"));
+
+function istatistik(){
+  const yazar = sirala(say(kitaplar.map(b => b.author))), yayin = sirala(say(kitaplar.map(b => b.publisher)));
+  const kayitli = say(kitaplar.flatMap(b => okuyanlar(b.reader)));
+  const ek = new Map();
+  emanetler.forEach(e => ek.set(e.okuyucu, (ek.get(e.okuyucu) || 0) + (e.sayi || 0)));
+  const toplamEk = [...ek.values()].reduce((a, b) => a + b, 0);
+
+  $("sayilar").innerHTML = [["Kayıtlı kitap", kitaplar.length], ["Emanet okunan", toplamEk], ["Genel toplam", kitaplar.length + toplamEk], ["Yazar", yazar.length], ["Yayınevi", yayin.length]]
+    .map(([ad, n]) => `<div><b>${n.toLocaleString("tr-TR")}</b>${ad}</div>`).join("");
+
+  const raf = (liste, a) => { const enCok = liste[0]?.[1] || 1; return liste.slice(0, 15).map(([ad, n]) =>
+    `<button class="sirt" style="--renk:${renk(ad)};height:${110 + Math.round(110 * n / enCok)}px" data-ara="${esc(ad)}" data-alan="${a}" title="${esc(ad)}: ${n} kitap"><span>${esc(ad)}</span><b>${n}</b></button>`).join(""); };
+  $("yazarRafi").innerHTML = raf(yazar, "author"); $("yayinRafi").innerHTML = raf(yayin, "publisher");
+
+  const satirlar = (liste, a) => liste.slice(0, 50).map(([ad, n]) =>
+    `<div class="satir"><button class="ad" data-ara="${esc(ad)}" data-alan="${a}">${esc(ad)}</button><span class="adet">${n}</span></div>`).join("");
+  $("yazarListe").innerHTML = satirlar(yazar, "author"); $("yayinListe").innerHTML = satirlar(yayin, "publisher");
+
+  const herkes = [...new Set([...kayitli.keys(), ...ek.keys()])].filter(Boolean)
+    .map(ad => [ad, kayitli.get(ad) || 0, ek.get(ad) || 0]).sort((a, b) => b[1] + b[2] - a[1] - a[2]);
+  $("okuyucular").innerHTML = herkes.map(([ad, k, e]) => `<div class="satir">
+    <div style="flex:1"><button class="ad" data-ara="${esc(ad)}" data-alan="reader">${esc(ad)}</button><br><small>${k} kayıtlı + ${e} emanet</small></div>
+    <span class="adet">${k + e}</span><button class="ikincil" data-ekle="${esc(ad)}">+ Sayı ekle</button></div>`).join("") || "<p>Henüz okuyan bilgisi yok.</p>";
+
+  $("yazarlar").innerHTML = yazar.map(([a]) => `<option value="${esc(a)}">`).join("");
+  $("yayinevleri").innerHTML = yayin.map(([a]) => `<option value="${esc(a)}">`).join("");
+}
+function yenile(){ listele(); istatistik(); if (!$("vitrin").innerHTML) vitrin(); }
+
+/* ---------- Emanet sayısı ---------- */
+$("okuyucular").onclick = async e => {
+  const dugme = e.target.closest("[data-ekle]"); if (!dugme) return;
+  const ad = dugme.dataset.ekle;
+  const girdi = prompt(`${ad} için eklenecek emanet kitap sayısı (düzeltmek için eksi yazabilirsiniz):`, "1");
+  const n = Number(girdi);
+  if (girdi === null || !Number.isInteger(n) || n === 0) return;
+  dugme.disabled = true;
+  try {
+    const eski = await getDocs(query(collection(db, "odun"), where("okuyucu", "==", ad)));
+    const onceki = eski.docs.reduce((t, d) => t + (d.data().sayi || 0), 0);
+    const yeni = Math.max(0, onceki + n);
+    const paket = writeBatch(db), ref = doc(collection(db, "odun")), kayit = { okuyucu: ad, sayi: yeni, tarih: new Date() };
+    eski.docs.forEach(d => paket.delete(d.ref));
+    paket.set(ref, kayit);
+    await paket.commit();
+    emanetler = emanetler.filter(x => x.okuyucu !== ad).concat({ id: ref.id, ...kayit });
+    istatistik(); bildir(`${ad}: emanet sayısı ${onceki} → ${yeni}`);
+  } catch (err) { console.error(err); bildir("Sayı kaydedilemedi. Yetkinizi ve bağlantınızı kontrol edin."); dugme.disabled = false; }
+};
+
+/* ---------- Ekleme ve düzenleme ---------- */
+async function isbnVar(isbn, haricId){
+  if (!isbn) return false;
+  if (kitaplar.some(b => b.id !== haricId && isbnSade(b.isbn) === isbnSade(isbn))) return true;
+  const s = await getDocs(query(collection(db, "books"), where("isbn", "==", isbn)));
+  return s.docs.some(d => d.id !== haricId);
+}
+const formdan = on => Object.fromEntries(["isbn","title","author","publisher","reader"].map(a => [a, $(on + a).value.trim()]));
+
+$("ekleForm").onsubmit = async e => {
+  e.preventDefault();
+  const b = formdan("m_"), dugme = e.submitter;
+  if (!b.title) return bildir("Kitap adı giriniz.");
+  dugme.disabled = true;
+  try {
+    if (await isbnVar(b.isbn)) return bildir("Bu ISBN zaten kayıtlı.");
+    const ref = await addDoc(collection(db, "books"), b);
+    kitaplar.push({ id: ref.id, ...b }); yenile();
+    e.target.reset(); $("m_isbn").focus(); bildir(`Eklendi: ${b.title}`);
+  } catch (err) { console.error(err); bildir("Kitap eklenemedi. Yetkinizi ve bağlantınızı kontrol edin."); }
+  finally { dugme.disabled = false; }
+};
+
+$("sonuclar").onclick = e => {
+  const id = e.target.dataset.duzenle; if (!id) return;
+  duzenlenen = kitaplar.find(b => b.id === id);
+  ["isbn","title","author","publisher","reader"].forEach(a => $("e_" + a).value = duzenlenen[a] || "");
+  $("duzenle").showModal();
+};
+$("vazgec").onclick = () => $("duzenle").close();
+$("duzenleForm").onsubmit = async e => {
+  e.preventDefault();
+  const b = formdan("e_"), hedef = duzenlenen, dugme = e.submitter;
+  if (!b.title) return bildir("Kitap adı boş bırakılamaz.");
+  dugme.disabled = true;
+  try {
+    if (isbnSade(b.isbn) !== isbnSade(hedef.isbn) && await isbnVar(b.isbn, hedef.id)) return alert("Bu ISBN başka bir kitaba kayıtlı.");
+    await updateDoc(doc(db, "books", hedef.id), b);
+    Object.assign(hedef, b); yenile(); $("duzenle").close(); bildir("Kitap güncellendi.");
+  } catch (err) { console.error(err); alert("Güncellenemedi. Yetkinizi ve bağlantınızı kontrol edin."); }
+  finally { dugme.disabled = false; }
+};
+
+/* ---------- CSV indirme ---------- */
+function indir(ad, satirlar){
+  const metin = satirlar.map(s => s.map(v => { const t = String(v ?? ""); return /[;"\r\n]/.test(t) ? `"${t.replace(/"/g, '""')}"` : t; }).join(";")).join("\n");
+  const url = URL.createObjectURL(new Blob(["\uFEFF" + metin + "\n"], { type: "text/csv;charset=utf-8" }));
+  const a = Object.assign(document.createElement("a"), { href: url, download: ad });
+  document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+const KITAP_BASLIK = ["ID","ISBN","Kitap Adi","Yazar","Yayinevi","Okuyan Kisi"];
+$("indirKitap").onclick = () => kitaplar.length ? indir("kitaplar_listesi.csv", [KITAP_BASLIK, ...kitaplar.map(b => [b.id, b.isbn, b.title, b.author, b.publisher, b.reader])]) : bildir("İndirilecek kitap yok.");
+$("indirEmanet").onclick = () => emanetler.length ? indir("odunc_listesi.csv", [["ID","Okuyucu Adi","Sayi","Son Islem Tarihi"], ...emanetler.map(l => {
+  const t = l.tarih ? new Date(l.tarih.seconds ? l.tarih.seconds * 1000 : l.tarih).toLocaleString("tr-TR") : "";
+  return [l.id, l.okuyucu, l.sayi || 0, t];
+})]) : bildir("İndirilecek emanet kaydı yok.");
+$("sablon").onclick = () => indir("kitap_sablonu.csv", [KITAP_BASLIK.slice(1)]);
+
+/* ---------- Toplu ekleme ---------- */
+function csvOku(metin){
+  metin = metin.replace(/^\uFEFF/, "");
+  const ilk = metin.split("\n")[0];
+  const ayrac = ilk.includes(";") ? ";" : ilk.includes("\t") ? "\t" : ",";
+  const satirlar = []; let satir = [], h = "", tirnak = false;
+  for (let i = 0; i < metin.length; i++){
+    const c = metin[i];
+    if (tirnak){ if (c === '"'){ if (metin[i+1] === '"'){ h += '"'; i++; } else tirnak = false; } else h += c; }
+    else if (c === '"' && h === "") tirnak = true;
+    else if (c === ayrac){ satir.push(h); h = ""; }
+    else if (c === "\n"){ satir.push(h); satirlar.push(satir); satir = []; h = ""; }
+    else if (c !== "\r") h += c;
+  }
+  if (h || satir.length){ satir.push(h); satirlar.push(satir); }
+  return satirlar.filter(s => s.some(x => x.trim()));
+}
+const anahtar = s => kucuk(s).replace(/ı/g,"i").replace(/ğ/g,"g").replace(/ü/g,"u").replace(/ş/g,"s").replace(/ö/g,"o").replace(/ç/g,"c").replace(/[^a-z]/g,"");
+
+$("dosya").onchange = async e => {
+  const f = e.target.files[0]; if (!f) return;
+  const veri = await f.arrayBuffer(); let metin;
+  try { metin = new TextDecoder("utf-8", { fatal: true }).decode(veri); }
+  catch { metin = new TextDecoder("windows-1254").decode(veri); }   // Excel'in eski Türkçe kaydı
+  const [bas = [], ...satirlar] = csvOku(metin);
+  const b = bas.map(anahtar);
+  const sutun = { isbn: b.indexOf("isbn"), title: b.indexOf("kitapadi"), author: b.indexOf("yazar"), publisher: b.indexOf("yayinevi"), reader: b.indexOf("okuyankisi") };
+  if (sutun.title < 0){ $("onizleme").innerHTML = `<p class="hata">"Kitap Adi" başlığı bulunamadı. Boş şablonu kullanabilirsiniz.</p>`; return; }
+
+  const gorulen = new Set(kitaplar.map(k => isbnSade(k.isbn)).filter(Boolean));
+  const yeni = []; let tekrar = 0, adsiz = 0, bozuk = 0;
+  satirlar.forEach(s => {
+    const k = Object.fromEntries(Object.entries(sutun).map(([a, i]) => [a, (s[i] || "").trim()]));
+    const i = isbnSade(k.isbn);
+    if (!k.title) adsiz++;
+    else if (/\d[.,]\d+E\+\d+/i.test(k.isbn)) bozuk++;
+    else if (i && gorulen.has(i)) tekrar++;
+    else { if (i) gorulen.add(i); yeni.push(k); }
+  });
+  $("onizleme").innerHTML = `<p><b>${yeni.length}</b> kitap eklenecek. Atlanacak: ${tekrar} tekrar eden ISBN, ${adsiz} adsız satır, ${bozuk} bozuk ISBN.</p>
+    ${bozuk ? `<p class="hata">Bozuk ISBN'ler Excel'in sayıyı 9,78E+12 gibi kaydetmesinden olur. Sütunu "Metin" yapıp yeniden kaydedin.</p>` : ""}
+    <ul>${yeni.slice(0, 5).map(k => `<li>${esc(k.title)} — ${esc(k.author)}</li>`).join("")}</ul>
+    ${yeni.length ? `<button type="button" id="onayla">${yeni.length} kitabı ekle</button>` : ""}`;
+  if (!yeni.length) return;
+  $("onayla").onclick = async ev => {
+    const dugme = ev.target; dugme.disabled = true; $("dosya").disabled = true;
+    let eklenen = 0;
+    try {
+      for (let i = 0; i < yeni.length; i += 400){
+        const paket = writeBatch(db), parca = yeni.slice(i, i + 400).map(k => ({ ref: doc(collection(db, "books")), k }));
+        parca.forEach(p => paket.set(p.ref, p.k));
+        await paket.commit();
+        parca.forEach(p => kitaplar.push({ id: p.ref.id, ...p.k }));
+        eklenen += parca.length; dugme.textContent = `${eklenen} / ${yeni.length} eklendi…`;
+      }
+      $("onizleme").innerHTML = `<p><b>${eklenen} kitap eklendi.</b></p>`;
+    } catch (err) {
+      console.error(err);
+      $("onizleme").innerHTML = `<p class="hata">${eklenen} kitap eklendi, sonra işlem durdu. Aynı dosyayı yeniden seçerseniz ISBN'li olanlar atlanır; ISBN'siz olanları kontrol edin.</p>`;
+    } finally { $("dosya").disabled = false; $("dosya").value = ""; yenile(); }
+  };
+};
+</script>
+</body>
+</html>
